@@ -22,6 +22,10 @@ public class JwtService {
     @Value("${jwt.expiration}")
     private long jwtExpiration;
 
+    // Thêm biến này dưới jwtExpiration
+@Value("${jwt.refresh-expiration}")
+private long refreshExpiration;
+
     private SecretKey getSignInKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
     }
@@ -58,4 +62,17 @@ public class JwtService {
                 .getExpiration()
                 .after(new Date());
     }
+
+    // Thêm hàm tạo Refresh Token (Không chứa role hay id để nhẹ gọn)
+public String generateRefreshToken(String email) {
+    Date now = new Date();
+    Date expiredAt = new Date(now.getTime() + refreshExpiration);
+
+    return Jwts.builder()
+            .setSubject(email)
+            .setIssuedAt(now)
+            .setExpiration(expiredAt)
+            .signWith(getSignInKey(), SignatureAlgorithm.HS256)
+            .compact();
+}
 }

@@ -72,13 +72,54 @@ public PagedResponse<CarResponse> getValidCars(int page, int size) {
         carRepository.delete(existingCar);
     }
 
-    private void mapRequestToEntity(CarRequest request, Car car) {
-        car.setMaTin(request.getMaTin());
+//     private void mapRequestToEntity(CarRequest request, Car car) {
+//         car.setMaTin(request.getMaTin());
+//         car.setTieuDe(request.getTieuDe());
+//         car.setUrl(request.getUrl());
+//         car.setUrlHinhAnh(request.getUrlHinhAnh());
+//         car.setNgayDang(request.getNgayDang());
+//         car.setNamSX(request.getNamSX());
+//         car.setXuatXu(request.getXuatXu());
+//         car.setDiaDiem(request.getDiaDiem());
+//         car.setKieuDang(request.getKieuDang());
+//         car.setSoKmDaDi(request.getSoKmDaDi());
+//         car.setHopSo(request.getHopSo());
+//         car.setTinhTrang(request.getTinhTrang());
+//         car.setNhienLieu(request.getNhienLieu());
+//         car.setGia(request.getGia());
+//         car.setTenNguoiBan(request.getTenNguoiBan());
+// car.setSdtNguoiBan(request.getSdtNguoiBan());
+// car.setSalonShowroom(request.getSalonShowroom());
+// car.setLoaiNguoiBan(request.getLoaiNguoiBan());
+// car.setDiaChiNguoiBan(request.getDiaChiNguoiBan());
+//     }
+private void mapRequestToEntity(CarRequest request, Car car) {
+        // 1. Tự động sinh mã tin nếu không có (VD: MT-1698765432)
+        if (request.getMaTin() == null || request.getMaTin().trim().isEmpty()) {
+            car.setMaTin("MT-" + System.currentTimeMillis());
+        } else {
+            car.setMaTin(request.getMaTin());
+        }
+
+        // 2. Chống lỗi "Xe tàng hình": Nếu giá rỗng, mặc định là "Liên hệ"
+        if (request.getGia() == null || request.getGia().trim().isEmpty()) {
+            car.setGia("0"); // Hoặc để giá 0 để vượt qua điều kiện khác rỗng của Repository
+        } else {
+            car.setGia(request.getGia());
+        }
+
         car.setTieuDe(request.getTieuDe());
         car.setUrl(request.getUrl());
         car.setUrlHinhAnh(request.getUrlHinhAnh());
         car.setNgayDang(request.getNgayDang());
-        car.setNamSX(request.getNamSX());
+        
+        // Đảm bảo năm sản xuất luôn có
+        if (request.getNamSX() == null || request.getNamSX().trim().isEmpty()) {
+            car.setNamSX(String.valueOf(java.time.Year.now().getValue()));
+        } else {
+            car.setNamSX(request.getNamSX());
+        }
+
         car.setXuatXu(request.getXuatXu());
         car.setDiaDiem(request.getDiaDiem());
         car.setKieuDang(request.getKieuDang());
@@ -86,12 +127,11 @@ public PagedResponse<CarResponse> getValidCars(int page, int size) {
         car.setHopSo(request.getHopSo());
         car.setTinhTrang(request.getTinhTrang());
         car.setNhienLieu(request.getNhienLieu());
-        car.setGia(request.getGia());
         car.setTenNguoiBan(request.getTenNguoiBan());
-car.setSdtNguoiBan(request.getSdtNguoiBan());
-car.setSalonShowroom(request.getSalonShowroom());
-car.setLoaiNguoiBan(request.getLoaiNguoiBan());
-car.setDiaChiNguoiBan(request.getDiaChiNguoiBan());
+        car.setSdtNguoiBan(request.getSdtNguoiBan());
+        car.setSalonShowroom(request.getSalonShowroom());
+        car.setLoaiNguoiBan(request.getLoaiNguoiBan());
+        car.setDiaChiNguoiBan(request.getDiaChiNguoiBan());
     }
 
     private CarResponse mapEntityToResponse(Car car) {

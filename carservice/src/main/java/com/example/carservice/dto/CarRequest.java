@@ -4,7 +4,7 @@ import jakarta.validation.constraints.NotBlank;
 
 public class CarRequest {
 
-    @NotBlank(message = "Mã tin is required")
+    // @NotBlank(message = "Mã tin is required")
     private String maTin;
 
     private String tieuDe;
